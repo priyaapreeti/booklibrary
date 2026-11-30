@@ -1,8 +1,12 @@
-import { NavLink } from "react-router-dom"
+import { NavLink } from "react-router-dom";
+import { useAuth } from "../../auth/AuthContext";
 
 const NavigationBar = () => {
+  const { isAuthenticated, user, token, initialized, login, logout } =
+    useAuth();
   return (
-    <div><nav className="navbar navbar-expand-lg navbar-dark main-color py-3">
+    <div>
+      <nav className="navbar navbar-expand-lg navbar-dark main-color py-3">
         <div className="container-fluid">
           <span className="navbar-brand">Luv 2 Read</span>
           <button
@@ -30,16 +34,32 @@ const NavigationBar = () => {
               </li>
             </ul>
             <ul className="navbar-nav ms-auto">
-              <li className="nav-item m-1">
-                <a type="button" className="btn btn-outline-light" href="#">
-                  Sign in
-                </a>
-              </li>
+              {isAuthenticated ? (
+                <>
+                  <li className="navbar-text text-light me-3">
+                    <span> Hello, {user?.name || user?.userName}</span>
+                  </li>
+                  <li>
+                    <button className="btn btn-outline-light" onClick={logout}>
+                      Sign Out
+                    </button>
+                  </li>
+                </>
+              ) : (
+                <>
+                  <li>
+                    <button className="btn btn-outline-light" onClick={login}>
+                      Sign in
+                    </button>
+                  </li>
+                </>
+              )}
             </ul>
           </div>
         </div>
-      </nav></div>
-  )
-}
+      </nav>
+    </div>
+  );
+};
 
-export default NavigationBar
+export default NavigationBar;
