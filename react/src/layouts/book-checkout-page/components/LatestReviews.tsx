@@ -35,6 +35,13 @@ export const LatestReviews: React.FC<LatestReviewsProp> = ({
         ) : (
           <div className="m-3">
             <p className="lead">Currently there are no reviews for this book</p>
+            <Link
+              className="btn main-color btn-md text-white mt-2"
+              type="button"
+              to={`/reviewList/${bookId}`}
+            >
+              Be the first to leave the review
+            </Link>
           </div>
         )}
       </div>

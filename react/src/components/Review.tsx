@@ -21,7 +21,7 @@ export const Review: React.FC<ReviewProps> = ({ review }) => {
           </div>
         </div>
         <div className="mt-2">
-          <p>{review.reviewDescription ?? <em>No review description</em>}</p>
+          <p>{review.reviewDesc ?? <em>No review description</em>}</p>
         </div>
       </div>
       <hr />

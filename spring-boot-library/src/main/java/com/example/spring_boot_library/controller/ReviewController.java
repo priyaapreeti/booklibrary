@@ -1,9 +1,13 @@
 package com.example.spring_boot_library.controller;
 
 import com.example.spring_boot_library.entity.Review;
+import com.example.spring_boot_library.requestmodel.ReviewRequest;
 import com.example.spring_boot_library.service.ReviewService;
+import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -20,4 +24,14 @@ public class ReviewController {
                                           @RequestParam(defaultValue = "10") int pageSize){
         return reviewService.getReviewsByBookId(bookId, pageNo, pageSize);
     }
+    @PostMapping @ResponseStatus(HttpStatus.CREATED)
+    public Review createReview(@Valid @RequestBody ReviewRequest reviewRequest, Authentication authentication) throws Exception{
+        Jwt jwt=(Jwt) authentication.getPrincipal();
+        String userEmail=jwt.getClaimAsString("email");
+        if(userEmail==null || userEmail.isEmpty()){
+            throw new IllegalArgumentException("User email not found in the Token");
+        }
+        return reviewService.createReview(userEmail, reviewRequest);
+    }
+
 }

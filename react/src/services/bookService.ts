@@ -1,5 +1,6 @@
 import type { BookModel } from "../models/BookModel";
 import type { ReviewModel } from "../models/ReviewModel";
+import { fetchWithAuth } from "./fetchWithAuth";
 const baseUrl = import.meta.env.VITE_API_BASE_URL;
 interface BookResponse {
   content: BookModel[];
@@ -14,6 +15,11 @@ interface ReviewResponse {
     totalElements: number;
     totalPages: number;
   };
+}
+interface ReviewRequest {
+  bookId: number;
+  rating: number;
+  reviewDescription?: string
 }
 
 export const bookService = {
@@ -49,11 +55,23 @@ export const bookService = {
     return response.json()
   },
   async getGetBookReviewsById(bookId: string, pageNo: number = 0, pageSize: number = 3): Promise<ReviewResponse> {
-    const response = await fetch(`${baseUrl}/reviews/book/${bookId}?pageNo=${pageNo}&pageSize=${pageSize }`);
+    const response = await fetch(`${baseUrl}/reviews/book/${bookId}?pageNo=${pageNo}&pageSize=${pageSize}`);
     if (!response.ok) {
       throw new Error('Failed to fetch book reviews');
     }
     return response.json();
-
+  },
+  async createReview(reviewRequest: ReviewRequest): Promise<ReviewModel> {
+    const response = await fetchWithAuth(`${baseUrl}/reviews`, {
+      method: "POST",
+      headers: {
+        "Content-type": "application/json"
+      },
+      body: JSON.stringify(reviewRequest)
+    })
+    if (!response.ok) {
+      throw new Error("Faild to create review")
+    }
+    return response.json();
   }
 }

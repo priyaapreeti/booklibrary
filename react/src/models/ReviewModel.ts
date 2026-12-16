@@ -4,5 +4,5 @@ export interface ReviewModel {
     date: string;
     rating: string;
     bookId: string;
-    reviewDescription?: string;
+    reviewDesc?: string;
 }
