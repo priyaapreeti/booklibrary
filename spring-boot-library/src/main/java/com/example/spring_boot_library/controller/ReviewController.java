@@ -24,6 +24,10 @@ public class ReviewController {
                                           @RequestParam(defaultValue = "10") int pageSize){
         return reviewService.getReviewsByBookId(bookId, pageNo, pageSize);
     }
+    @GetMapping("/book/{bookId}/average-rating")
+    public Double getAvgRating(@PathVariable Long bookId){
+        return reviewService.getAvgRating(bookId);
+    }
     @PostMapping @ResponseStatus(HttpStatus.CREATED)
     public Review createReview(@Valid @RequestBody ReviewRequest reviewRequest, Authentication authentication) throws Exception{
         Jwt jwt=(Jwt) authentication.getPrincipal();

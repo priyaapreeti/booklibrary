@@ -73,5 +73,12 @@ export const bookService = {
       throw new Error("Faild to create review")
     }
     return response.json();
+  },
+  async getBookAvgRating(bookId: string) :Promise<number>{
+    const response= await fetch(`${baseUrl}/reviews/book/${bookId}/average-rating`);
+    if(!response.ok){
+      throw new Error("Failed to fetch average review");
+    }
+    return response.json();
   }
 }

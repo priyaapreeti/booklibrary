@@ -36,4 +36,10 @@ public class ReviewServiceImpl implements  ReviewService{
         review.setDate(new Date());
         return reviewRepository.save(review);
     }
+
+    @Override @Transactional(readOnly = true)
+    public Double getAvgRating(Long bookId) {
+        Double average = reviewRepository.findAvgRatingByBookId(bookId);
+        return average!=null ? average :0.0;
+    }
 }

@@ -5,12 +5,12 @@ import type { BookModel } from "../../models/BookModel";
 import { CheckoutBox } from "./components/CheckoutBox";
 import type { ReviewModel } from "../../models/ReviewModel";
 import { LatestReviews } from "./components/LatestReviews";
-
+import { StarsReview } from "../../components/StarsReview";
 
 export const BookCheckoutPage = () => {
   const bookId = window.location.pathname.split("/")[2];
   const [reviews, setReviews] = useState<ReviewModel[]>([]);
-
+  const [averageRating, setAverageRating] = useState<number>(0);
   const [book, setBook] = useState<BookModel>();
   const [isloading, setIsLoading] = useState(false);
   const [httpError, setHttpError] = useState<string | null>(null);
@@ -18,9 +18,14 @@ export const BookCheckoutPage = () => {
   useEffect(() => {
     const fetchBook = async () => {
       try {
-        const [bookData, reviewsData] = await Promise.all([bookService.getBookById(bookId), bookService.getGetBookReviewsById(bookId)]);
+        const [bookData, reviewsData, rating] = await Promise.all([
+          bookService.getBookById(bookId),
+          bookService.getGetBookReviewsById(bookId),
+          bookService.getBookAvgRating(bookId),
+        ]);
         setBook(bookData);
         setReviews(reviewsData.content);
+        setAverageRating(rating);
         setIsLoading(false);
       } catch (error) {
         setHttpError(error instanceof Error ? error.message : "");
@@ -37,6 +42,9 @@ export const BookCheckoutPage = () => {
         <div className="row mt-5">
           <div className="col-sm-2 col-md-2">
             <img src={book?.img} width="226" height="349" alt="Book" />
+            <div className="mt-2">
+              <StarsReview rating={averageRating} size={20} />
+            </div>
           </div>
           <div className="col-4 col-md-4 container">
             <div className="ml-2">
@@ -48,12 +56,15 @@ export const BookCheckoutPage = () => {
           <CheckoutBox book={book!} />
         </div>
         <hr />
-        <LatestReviews reviews={reviews} bookId={book?.id}/>
+        <LatestReviews reviews={reviews} bookId={book?.id} />
       </div>
       {/* Mobile View */}
       <div className="container d-lg-none mt-5">
-        <div className="d-flex justify-content-center align-items-center">
+        <div className="d-flex flex-column justify-content-center align-items-center">
           <img src={book?.img} width="226" height="349" alt="Book" />
+          <div className="mt-2">
+            <StarsReview rating={averageRating} size={20} />
+          </div>
         </div>
         <div className="mt-4">
           <div className="ml-2">
@@ -64,7 +75,7 @@ export const BookCheckoutPage = () => {
           <CheckoutBox book={book!} />
         </div>
         <hr />
-        <LatestReviews reviews={reviews} bookId={book?.id}/>
+        <LatestReviews reviews={reviews} bookId={book?.id} />
       </div>
     </>
   );

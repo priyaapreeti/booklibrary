@@ -7,4 +7,5 @@ import org.springframework.data.domain.Page;
 public interface ReviewService {
     Page<Review> getReviewsByBookId(Long bookId, int pageNo, int pageSize);
     Review createReview(String userEmail, ReviewRequest reviewRequest) throws Exception;
+    Double getAvgRating(Long bookId);
 }
