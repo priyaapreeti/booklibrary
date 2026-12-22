@@ -19,7 +19,7 @@ interface ReviewResponse {
 interface ReviewRequest {
   bookId: number;
   rating: number;
-  reviewDescription?: string
+  reviewDescription?: string;
 }
 
 export const bookService = {
@@ -33,15 +33,27 @@ export const bookService = {
     }
     return await response.json();
   },
-  async searchBooksByTitle(title: string, pageNo: number, pageSize: number): Promise<BookResponse> {
-    const response = await fetch(`${baseUrl}/books/search/title?title=${title}&pageNo=${pageNo}&pageSize=${pageSize}`);
+  async searchBooksByTitle(
+    title: string,
+    pageNo: number,
+    pageSize: number,
+  ): Promise<BookResponse> {
+    const response = await fetch(
+      `${baseUrl}/books/search/title?title=${title}&pageNo=${pageNo}&pageSize=${pageSize}`,
+    );
     if (!response.ok) {
       throw new Error("Failed to fetch book titles");
     }
-    return await response.json()
+    return await response.json();
   },
-  async searchBooksByCategory(category: string, pageNo: number, pageSize: number): Promise<BookResponse> {
-    const response = await fetch(`${baseUrl}/books/search/category?category=${category}&pageNo=${pageNo}&pageSize=${pageSize}`);
+  async searchBooksByCategory(
+    category: string,
+    pageNo: number,
+    pageSize: number,
+  ): Promise<BookResponse> {
+    const response = await fetch(
+      `${baseUrl}/books/search/category?category=${category}&pageNo=${pageNo}&pageSize=${pageSize}`,
+    );
     if (!response.ok) {
       throw new Error("Failed to fetch books by categories");
     }
@@ -52,12 +64,18 @@ export const bookService = {
     if (!response.ok) {
       throw new Error("Failed to Fetch Book by id");
     }
-    return response.json()
+    return response.json();
   },
-  async getGetBookReviewsById(bookId: string, pageNo: number = 0, pageSize: number = 3): Promise<ReviewResponse> {
-    const response = await fetch(`${baseUrl}/reviews/book/${bookId}?pageNo=${pageNo}&pageSize=${pageSize}`);
+  async getGetBookReviewsById(
+    bookId: string,
+    pageNo: number = 0,
+    pageSize: number = 3,
+  ): Promise<ReviewResponse> {
+    const response = await fetch(
+      `${baseUrl}/reviews/book/${bookId}?pageNo=${pageNo}&pageSize=${pageSize}`,
+    );
     if (!response.ok) {
-      throw new Error('Failed to fetch book reviews');
+      throw new Error("Failed to fetch book reviews");
     }
     return response.json();
   },
@@ -65,20 +83,44 @@ export const bookService = {
     const response = await fetchWithAuth(`${baseUrl}/reviews`, {
       method: "POST",
       headers: {
-        "Content-type": "application/json"
+        "Content-type": "application/json",
       },
-      body: JSON.stringify(reviewRequest)
-    })
+      body: JSON.stringify(reviewRequest),
+    });
     if (!response.ok) {
-      throw new Error("Faild to create review")
+      throw new Error("Faild to create review");
     }
     return response.json();
   },
-  async getBookAvgRating(bookId: string) :Promise<number>{
-    const response= await fetch(`${baseUrl}/reviews/book/${bookId}/average-rating`);
-    if(!response.ok){
+  async getBookAvgRating(bookId: string): Promise<number> {
+    const response = await fetch(
+      `${baseUrl}/reviews/book/${bookId}/average-rating`,
+    );
+    if (!response.ok) {
       throw new Error("Failed to fetch average review");
     }
     return response.json();
-  }
-}
+  },
+  async checkoutBook(bookId: string): Promise<BookModel> {
+    const response = await fetchWithAuth(`${baseUrl}/checkouts`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ bookId: parseInt(bookId) }),
+    });
+    if (!response.ok) {
+      throw new Error("Failed to checkout book");
+    }
+    return response.json();
+  },
+  async checkoutStatus(bookId: string): Promise<{ isCheckedOut: boolean }> {
+    const response = await fetchWithAuth(
+      `${baseUrl}/checkouts/status/${bookId}`,
+    );
+    if (!response.ok) {
+      throw new Error("Failed to find checkout status");
+    }
+    return response.json();
+  },
+};

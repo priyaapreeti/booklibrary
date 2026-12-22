@@ -14,6 +14,9 @@ export const BookCheckoutPage = () => {
   const [book, setBook] = useState<BookModel>();
   const [isloading, setIsLoading] = useState(false);
   const [httpError, setHttpError] = useState<string | null>(null);
+  const handleBookUpdate = (updatedBook: BookModel) => {
+    setBook(updatedBook);
+  };
 
   useEffect(() => {
     const fetchBook = async () => {
@@ -53,7 +56,7 @@ export const BookCheckoutPage = () => {
               <p className="lead">{book?.description}</p>
             </div>
           </div>
-          <CheckoutBox book={book!} />
+          <CheckoutBox book={book!} onBookUpdate={handleBookUpdate} />
         </div>
         <hr />
         <LatestReviews reviews={reviews} bookId={book?.id} />
@@ -72,7 +75,7 @@ export const BookCheckoutPage = () => {
             <h5 className="text-primary">{book?.author}</h5>
             <p className="lead">{book?.description}</p>
           </div>
-          <CheckoutBox book={book!} />
+          <CheckoutBox book={book!} onBookUpdate={handleBookUpdate} />
         </div>
         <hr />
         <LatestReviews reviews={reviews} bookId={book?.id} />
